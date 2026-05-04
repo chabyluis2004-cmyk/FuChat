@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>FireChat | Comunicação em tempo real</title>
+    <!-- Google Fonts + Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0B1120;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            color: #E2E8F0;
+        }
+
+        .app {
+            height: 100%;
+            width: 100%;
+            position: relative;
+        }
+
+        /* LOGIN PANEL */
+        .login-panel {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 30% 10%, rgba(15, 25, 45, 0.97), #0A0F1C);
+            backdrop-filter: blur(2px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 20;
+            transition: opacity 0.4s ease, visibility 0.4s;
+        }
+
+        .login-card {
+            background: rgba(18, 25, 45, 0.85);
+            backdrop-filter: blur(12px);
+            border-radius: 2rem;
+            padding: 2rem 2rem 2.5rem;
+            width: 90%;
+            max-width: 440px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(66, 153, 225, 0.2);
+            border: 1px solid rgba(56, 178, 172, 0.3);
+            transition: transform 0.3s;
+        }
+
+        .login-card:hover {
+            transform: scale(1.01);
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .login-header i {
+            font-size: 3rem;
+            background: linear-gradient(135deg, #38B2AC, #319795);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .login-header h2 {
+            font-weight: 600;
+            margin-top: 0.5rem;
+            letter-spacing: -0.3px;
+            background: linear-gradient(135deg, #F0F9FF, #A0E7E0);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: #CBD5E0;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 0.9rem 1rem;
+            background: #111827;
+            border: 1px solid #2D3748;
+            border-radius: 1rem;
+            font-size: 1rem;
+            color: #F1F5F9;
+            transition: all 0.2s;
+            outline: none;
+        }
+
+        .input-group input:focus {
+            border-color: #38B2AC;
+            box-shadow: 0 0 0 3px rgba(56, 178, 172, 0.2);
+        }
+
+        .login-btn {
+            width: 100%;
+            background: linear-gradient(95deg, #2C7A7B, #319795);
+            border: none;
+            padding: 0.9rem;
+            border-radius: 1.5rem;
+            font-weight: 600;
+            font-size: 1rem;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            margin-top: 0.5rem;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.2);
+        }
+
+        .login-btn-secondary {
+            background: transparent;
+            border: 1px solid #38B2AC;
+            margin-top: 0.5rem;
+            box-shadow: none;
+        }
+
+        .login-btn-secondary:hover {
+            background: rgba(56, 178, 172, 0.15);
+        }
+
+        .login-btn:hover {
+            background: linear-gradient(95deg, #1F6E6F, #2B8C88);
+            transform: translateY(-2px);
+        }
+
+        .error-msg {
+            color: #F56565;
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+            text-align: center;
+        }
+
+        /* CHAT LAYOUT */
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            width: 100vw;
+            background: #0F172A;
+            position: relative;
+            opacity: 1;
+        }
+
+        .chat-header {
+            background: rgba(15, 25, 45, 0.85);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(56, 178, 172, 0.25);
+            padding: 0.9rem 1.8rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            z-index: 10;
+        }
+
+        .left-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .action-btn {
+            background: rgba(30, 41, 59, 0.7);
+            border: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 2rem;
+            color: #E2E8F0;
+            font-weight: 500;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+            backdrop-filter: blur(4px);
+        }
+
+        .action-btn i {
+            font-size: 0.9rem;
+            color: #38B2AC;
+        }
+
+        .action-btn:hover {
+            background: #2D3A5E;
+            transform: translateY(-1px);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: rgba(0,0,0,0.35);
+            padding: 0.4rem 1rem 0.4rem 1.2rem;
+            border-radius: 2rem;
+        }
+
+        .user-info span {
+            font-weight: 500;
+            font-size: 0.85rem;
+            color: #B9E2E0;
+            max-width: 180px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .logout-icon {
+            background: none;
+            border: none;
+            color: #94A3B8;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .logout-icon:hover {
+            color: #F87171;
+        }
+
+        .messages-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.8rem 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            scroll-behavior: smooth;
+        }
+
+        .message {
+            display: flex;
+            max-width: 70%;
+            animation: fadeSlideUp 0.2s ease;
+        }
+
+        .message.user {
+            align-self: flex-end;
+            justify-content: flex-end;
+        }
+
+        .message.other {
+            align-self: flex-start;
+        }
+
+        .bubble {
+            padding: 0.8rem 1.2rem;
+            border-radius: 1.8rem;
+            background: #1E293B;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+            word-break: break-word;
+        }
+
+        .message.user .bubble {
+            background: linear-gradient(125deg, #2C7A7B, #1F6E6F);
+            color: white;
+            border-bottom-right-radius: 0.4rem;
+        }
+
+        .message.other .bubble {
+            background: #111827;
+            border-bottom-left-radius: 0.4rem;
+            border: 0.5px solid #334155;
+        }
+
+        .sender-name {
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-bottom: 0.2rem;
+            opacity: 0.8;
+        }
+
+        .message-time {
+            font-size: 0.65rem;
+            opacity: 0.6;
+            margin-top: 0.3rem;
+            text-align: right;
+        }
+
+        .input-area {
+            background: #0F172A;
+            border-top: 1px solid #1E293B;
+            padding: 1rem 1.8rem 1.5rem;
+            display: flex;
+            gap: 0.8rem;
+            align-items: center;
+        }
+
+        .input-area input {
+            flex: 1;
+            background: #1A253C;
+            border: 1px solid #2D3A5E;
+            border-radius: 2rem;
+            padding: 0.9rem 1.4rem;
+            font-size: 0.95rem;
+            color: #F1F5F9;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .input-area input:focus {
+            border-color: #38B2AC;
+            box-shadow: 0 0 0 2px rgba(56,178,172,0.3);
+        }
+
+        .send-btn {
+            background: #2C7A7B;
+            border: none;
+            width: 48px;
+            height: 48px;
+            border-radius: 2rem;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .send-btn:hover {
+            background: #1F6E6F;
+            transform: scale(1.03);
+        }
+
+        /* MODAL */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            visibility: hidden;
+            opacity: 0;
+            transition: 0.2s;
+        }
+
+        .modal-overlay.active {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .modal-card {
+            background: #0F172A;
+            border-radius: 1.8rem;
+            width: 90%;
+            max-width: 550px;
+            max-height: 70vh;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #2D3A5E;
+            box-shadow: 0 30px 40px rgba(0,0,0,0.5);
+            animation: modalPop 0.2s ease;
+        }
+
+        .modal-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #1E293B;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+        }
+
+        .modal-body {
+            padding: 1rem 1.5rem;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            color: #94A3B8;
+            font-size: 1.4rem;
+            cursor: pointer;
+        }
+
+        .history-item {
+            background: #111827;
+            margin-bottom: 0.8rem;
+            padding: 0.8rem;
+            border-radius: 1rem;
+            border-left: 3px solid #38B2AC;
+        }
+
+        .option-btn {
+            background: #1E293B;
+            border: none;
+            padding: 0.7rem;
+            margin: 0.5rem 0;
+            border-radius: 1rem;
+            color: #E2E8F0;
+            width: 100%;
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            transition: 0.2s;
+        }
+
+        .option-btn:hover {
+            background: #2D3A5E;
+        }
+
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes modalPop {
+            from {
+                transform: scale(0.95);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .messages-area::-webkit-scrollbar {
+            width: 5px;
+        }
+        .messages-area::-webkit-scrollbar-track {
+            background: #0F172A;
+        }
+        .messages-area::-webkit-scrollbar-thumb {
+            background: #38B2AC;
+            border-radius: 10px;
+        }
+        @media (max-width: 640px) {
+            .message {
+                max-width: 85%;
+            }
+            .chat-header {
+                padding: 0.7rem 1rem;
+            }
+            .action-btn span {
+                display: none;
+            }
+            .action-btn i {
+                margin: 0;
+            }
+            .action-btn {
+                padding: 0.5rem 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+    <!-- LOGIN PANEL -->
+    <div class="login-panel" id="loginPanel">
+        <div class="login-card">
+            <div class="login-header">
+                <i class="fas fa-fire"></i>
+                <h2>FireChat</h2>
+                <p style="font-size: 0.8rem; color:#94A3B8;">converse em tempo real</p>
+            </div>
+            <div class="input-group">
+                <label><i class="far fa-envelope"></i> E-mail</label>
+                <input type="email" id="loginEmail" placeholder="seu@email.com">
+            </div>
+            <div class="input-group">
+                <label><i class="fas fa-lock"></i> Senha</label>
+                <input type="password" id="loginPassword" placeholder="••••••">
+            </div>
+            <button class="login-btn" id="doLoginBtn"><i class="fas fa-arrow-right-to-bracket"></i> Entrar</button>
+            <button class="login-btn login-btn-secondary" id="showRegisterBtn"><i class="fas fa-user-plus"></i> Criar nova conta</button>
+            <div id="loginError" class="error-msg"></div>
+        </div>
+    </div>
+
+    <!-- CHAT PRINCIPAL -->
+    <div class="chat-container" id="chatContainer" style="display: none;">
+        <div class="chat-header">
+            <div class="left-actions">
+                <button class="action-btn" id="historyBtn"><i class="fas fa-history"></i> <span>Histórico</span></button>
+                <button class="action-btn" id="moreBtn"><i class="fas fa-ellipsis-h"></i> <span>Mais</span></button>
+            </div>
+            <div class="user-info">
+                <i class="fas fa-user-circle" style="color:#38B2AC; font-size: 1.2rem;"></i>
+                <span id="currentUserEmail">carregando...</span>
+                <button class="logout-icon" id="logoutHeaderBtn" title="Sair"><i class="fas fa-sign-out-alt"></i></button>
+            </div>
+        </div>
+        <div class="messages-area" id="messagesArea">
+            <div style="text-align: center; padding: 2rem; color: #94A3B8;">Conectando ao chat...</div>
+        </div>
+        <div class="input-area">
+            <input type="text" id="messageInput" placeholder="Digite sua mensagem..." autocomplete="off">
+            <button class="send-btn" id="sendMsgBtn"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL GENÉRICO -->
+<div class="modal-overlay" id="globalModal">
+    <div class="modal-card">
+        <div class="modal-header">
+            <span id="modalTitle">Título</span>
+            <button class="close-modal" id="closeModalBtn">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBodyContent">
+            <!-- conteúdo dinâmico -->
+        </div>
+    </div>
+</div>
+
+<!-- FIREBASE SDKs (modular) -->
+<script type="importmap">
+    {
+        "imports": {
+            "firebase/app": "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js",
+            "firebase/auth": "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js",
+            "firebase/firestore": "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js",
+            "firebase/analytics": "https://www.gstatic.com/firebasejs/10.8.0/firebase-analytics.js"
+        }
+    }
+</script>
+
+<script type="module">
+    import { initializeApp } from "firebase/app";
+    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "firebase/auth";
+    import { getFirestore, collection, query, orderBy, onSnapshot, addDoc, serverTimestamp, getDocs } from "firebase/firestore";
+    import { getAnalytics } from "firebase/analytics";
+
+    // Firebase Config (fornecido pelo usuário)
+    const firebaseConfig = {
+        apiKey: "AIzaSyAvX2fINQxkbeNksM3QXUc0MkDekjPDbfo",
+        authDomain: "chatbay-b25e2.firebaseapp.com",
+        projectId: "chatbay-b25e2",
+        storageBucket: "chatbay-b25e2.firebasestorage.app",
+        messagingSenderId: "1011368713490",
+        appId: "1:1011368713490:web:fffd146bfb938a34b067cb",
+        measurementId: "G-DFYECKMFXT"
+    };
+
+    // Inicialização
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const analytics = getAnalytics(app);
+
+    // Elementos DOM
+    const loginPanel = document.getElementById('loginPanel');
+    const chatContainer = document.getElementById('chatContainer');
+    const loginEmail = document.getElementById('loginEmail');
+    const loginPassword = document.getElementById('loginPassword');
+    const loginError = document.getElementById('loginError');
+    const doLoginBtn = document.getElementById('doLoginBtn');
+    const showRegisterBtn = document.getElementById('showRegisterBtn');
+    const messagesArea = document.getElementById('messagesArea');
+    const messageInput = document.getElementById('messageInput');
+    const sendMsgBtn = document.getElementById('sendMsgBtn');
+    const historyBtn = document.getElementById('historyBtn');
+    const moreBtn = document.getElementById('moreBtn');
+    const logoutHeaderBtn = document.getElementById('logoutHeaderBtn');
+    const currentUserSpan = document.getElementById('currentUserEmail');
+    const globalModal = document.getElementById('globalModal');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const modalTitleSpan = document.getElementById('modalTitle');
+    const modalBodyDiv = document.getElementById('modalBodyContent');
+
+    let unsubscribeMessages = null;
+    let currentUserObj = null;
+
+    // Funções UI
+    function showError(msg) {
+        loginError.textContent = msg;
+        setTimeout(() => { if(loginError.textContent === msg) loginError.textContent = ''; }, 4000);
+    }
+
+    function renderMessage(msgDoc) {
+        const data = msgDoc.data();
+        const isCurrentUser = currentUserObj && data.userId === currentUserObj.uid;
+        const messageDiv = document.createElement('div');
+        messageDiv.classList.add('message');
+        messageDiv.classList.add(isCurrentUser ? 'user' : 'other');
+        
+        const bubble = document.createElement('div');
+        bubble.classList.add('bubble');
+        
+        const senderSpan = document.createElement('div');
+        senderSpan.classList.add('sender-name');
+        senderSpan.textContent = data.userEmail || 'Usuário';
+        
+        const textSpan = document.createElement('div');
+        textSpan.textContent = data.text;
+        
+        const timeSpan = document.createElement('div');
+        timeSpan.classList.add('message-time');
+        let timeStr = '';
+        if (data.createdAt) {
+            const date = data.createdAt.toDate();
+            timeStr = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        } else {
+            timeStr = 'agora';
+        }
+        timeSpan.textContent = timeStr;
+        
+        bubble.appendChild(senderSpan);
+        bubble.appendChild(textSpan);
+        bubble.appendChild(timeSpan);
+        messageDiv.appendChild(bubble);
+        return messageDiv;
+    }
+
+    function scrollToBottom() {
+        if (messagesArea) {
+            messagesArea.scrollTop = messagesArea.scrollHeight;
+        }
+    }
+
+    // Carregar mensagens em tempo real
+    function startMessagesListener() {
+        if (unsubscribeMessages) unsubscribeMessages();
+        const q = query(collection(db, "messages"), orderBy("createdAt", "asc"));
+        unsubscribeMessages = onSnapshot(q, (snapshot) => {
+            messagesArea.innerHTML = '';
+            if (snapshot.empty) {
+                const emptyDiv = document.createElement('div');
+                emptyDiv.style.textAlign = 'center';
+                emptyDiv.style.padding = '2rem';
+                emptyDiv.style.color = '#94A3B8';
+                emptyDiv.innerText = 'Nenhuma mensagem ainda. Seja o primeiro a enviar!';
+                messagesArea.appendChild(emptyDiv);
+            } else {
+                snapshot.forEach(doc => {
+                    messagesArea.appendChild(renderMessage(doc));
+                });
+            }
+            scrollToBottom();
+        }, (error) => {
+            console.error("Erro no snapshot:", error);
+            messagesArea.innerHTML = '<div style="text-align:center;padding:2rem;color:#F56565;">Erro ao carregar mensagens. Verifique sua conexão.</div>';
+        });
+    }
+
+    async function sendMessage(text) {
+        if (!currentUserObj || !text.trim()) return;
+        try {
+            await addDoc(collection(db, "messages"), {
+                text: text.trim(),
+                userId: currentUserObj.uid,
+                userEmail: currentUserObj.email,
+                createdAt: serverTimestamp()
+            });
+            messageInput.value = '';
+        } catch (err) {
+            console.error("Erro ao enviar:", err);
+            showError("Falha ao enviar mensagem. Tente novamente.");
+        }
+    }
+
+    // Logout
+    async function logout() {
+        if (unsubscribeMessages) {
+            unsubscribeMessages();
+            unsubscribeMessages = null;
+        }
+        try {
+            await signOut(auth);
+        } catch(e) { console.error(e); }
+        chatContainer.style.display = 'none';
+        loginPanel.style.display = 'flex';
+        currentUserObj = null;
+        messagesArea.innerHTML = '';
+    }
+
+    // Login com email/senha
+    async function login(email, password) {
+        try {
+            await signInWithEmailAndPassword(auth, email, password);
+        } catch (error) {
+            if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
+                showError("E-mail ou senha inválidos.");
+            } else if (error.code === 'auth/invalid-email') {
+                showError("Formato de e-mail inválido.");
+            } else {
+                showError("Erro ao entrar: " + error.message);
+            }
+        }
+    }
+
+    async function register(email, password) {
+        try {
+            await createUserWithEmailAndPassword(auth, email, password);
+        } catch (error) {
+            if (error.code === 'auth/email-already-in-use') {
+                showError("Este e-mail já está em uso. Tente fazer login.");
+            } else if (error.code === 'auth/weak-password') {
+                showError("Senha fraca: use pelo menos 6 caracteres.");
+            } else {
+                showError("Erro ao criar conta: " + error.message);
+            }
+        }
+    }
+
+    // Modal: Histórico (mostra todas as mensagens atuais do Firestore, lidas uma vez)
+    async function showHistoryModal() {
+        if (!currentUserObj) return;
+        modalTitleSpan.innerText = "📜 Histórico completo do chat";
+        modalBodyDiv.innerHTML = '<div style="text-align:center; padding:1rem;"><i class="fas fa-spinner fa-pulse"></i> Carregando histórico...</div>';
+        globalModal.classList.add('active');
+        
+        try {
+            const q = query(collection(db, "messages"), orderBy("createdAt", "asc"));
+            const snapshot = await getDocs(q);
+            if (snapshot.empty) {
+                modalBodyDiv.innerHTML = '<div style="padding:1rem; text-align:center">Nenhuma mensagem registrada ainda.</div>';
+                return;
+            }
+            modalBodyDiv.innerHTML = '';
+            snapshot.forEach(doc => {
+                const data = doc.data();
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'history-item';
+                const senderSpan = document.createElement('div');
+                senderSpan.className = 'history-sender';
+                senderSpan.innerHTML = `<i class="fas ${data.userId === currentUserObj.uid ? 'fa-user' : 'fa-users'}"></i> ${data.userEmail || 'Anônimo'}`;
+                const textSpan = document.createElement('div');
+                textSpan.className = 'history-text';
+                textSpan.textContent = data.text;
+                const dateSpan = document.createElement('div');
+                dateSpan.className = 'history-date';
+                let timeStr = '';
+                if (data.createdAt) {
+                    const date = data.createdAt.toDate();
+                    timeStr = date.toLocaleString();
+                } else {
+                    timeStr = 'Data desconhecida';
+                }
+                dateSpan.textContent = timeStr;
+                itemDiv.appendChild(senderSpan);
+                itemDiv.appendChild(textSpan);
+                itemDiv.appendChild(dateSpan);
+                modalBodyDiv.appendChild(itemDiv);
+            });
+        } catch(err) {
+            modalBodyDiv.innerHTML = '<div style="color:#F56565; padding:1rem;">Erro ao carregar histórico.</div>';
+        }
+    }
+
+    // Menu MAIS: opções avançadas
+    function showMoreOptions() {
+        if (!currentUserObj) return;
+        modalTitleSpan.innerText = "⚙️ Mais opções";
+        modalBodyDiv.innerHTML = '';
+        
+        // Exportar conversa (todos os documentos)
+        const exportBtn = document.createElement('button');
+        exportBtn.className = 'option-btn';
+        exportBtn.innerHTML = '<i class="fas fa-download"></i> Exportar conversa (JSON)';
+        exportBtn.onclick = async () => {
+            try {
+                const q = query(collection(db, "messages"), orderBy("createdAt", "asc"));
+                const snapshot = await getDocs(q);
+                const messages = [];
+                snapshot.forEach(doc => messages.push({ id: doc.id, ...doc.data() }));
+                const dataStr = JSON.stringify(messages, (key, value) => {
+                    if (value && typeof value.toDate === 'function') return value.toDate();
+                    return value;
+                }, 2);
+                const blob = new Blob([dataStr], {type: "application/json"});
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `firechat_${currentUserObj.email.split('@')[0]}_${Date.now()}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                globalModal.classList.remove('active');
+            } catch(e) {
+                alert("Erro ao exportar.");
+            }
+        };
+        
+        // Sair da conta
+        const logoutOption = document.createElement('button');
+        logoutOption.className = 'option-btn';
+        logoutOption.innerHTML = '<i class="fas fa-sign-out-alt"></i> Sair da conta';
+        logoutOption.onclick = () => {
+            globalModal.classList.remove('active');
+            logout();
+        };
+        
+        // Sobre
+        const aboutBtn = document.createElement('button');
+        aboutBtn.className = 'option-btn';
+        aboutBtn.innerHTML = '<i class="fas fa-info-circle"></i> Sobre o FireChat';
+        aboutBtn.onclick = () => {
+            alert("FireChat v2.0 • Comunicação em tempo real com Firebase • Autenticação segura • Persistência na nuvem.");
+            globalModal.classList.remove('active');
+        };
+        
+        modalBodyDiv.appendChild(exportBtn);
+        modalBodyDiv.appendChild(logoutOption);
+        modalBodyDiv.appendChild(aboutBtn);
+        globalModal.classList.add('active');
+    }
+
+    function closeModal() {
+        globalModal.classList.remove('active');
+    }
+
+    // Estado de autenticação
+    onAuthStateChanged(auth, (user) => {
+        if (user) {
+            currentUserObj = user;
+            currentUserSpan.textContent = user.email;
+            loginPanel.style.display = 'none';
+            chatContainer.style.display = 'flex';
+            startMessagesListener();
+            messageInput.focus();
+        } else {
+            if (unsubscribeMessages) {
+                unsubscribeMessages();
+                unsubscribeMessages = null;
+            }
+            chatContainer.style.display = 'none';
+            loginPanel.style.display = 'flex';
+            currentUserObj = null;
+            loginEmail.value = '';
+            loginPassword.value = '';
+            loginError.textContent = '';
+        }
+    });
+
+    // Event Listeners
+    doLoginBtn.addEventListener('click', () => {
+        const email = loginEmail.value.trim();
+        const pwd = loginPassword.value.trim();
+        if (!email || !pwd) {
+            showError("Preencha e-mail e senha.");
+            return;
+        }
+        login(email, pwd);
+    });
+    
+    showRegisterBtn.addEventListener('click', () => {
+        const email = loginEmail.value.trim();
+        const pwd = loginPassword.value.trim();
+        if (!email || !pwd) {
+            showError("Preencha e-mail e senha para criar conta.");
+            return;
+        }
+        if (pwd.length < 6) {
+            showError("A senha deve ter pelo menos 6 caracteres.");
+            return;
+        }
+        register(email, pwd);
+    });
+    
+    sendMsgBtn.addEventListener('click', () => sendMessage(messageInput.value));
+    messageInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') sendMessage(messageInput.value); });
+    historyBtn.addEventListener('click', showHistoryModal);
+    moreBtn.addEventListener('click', showMoreOptions);
+    logoutHeaderBtn.addEventListener('click', logout);
+    closeModalBtn.addEventListener('click', closeModal);
+    globalModal.addEventListener('click', (e) => { if (e.target === globalModal) closeModal(); });
+    
+    // Mensagem de carregamento inicial
+    console.log("FireChat conectado.");
+</script>
+</body>
+</html>
